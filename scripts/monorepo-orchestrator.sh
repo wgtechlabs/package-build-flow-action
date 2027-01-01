@@ -7,6 +7,11 @@ set -e
 # Keep registry configuration and publishing on the same authentication method.
 export NPM_AUTH_METHOD="${NPM_AUTH_METHOD:-token}"
 
+# Bot validation is a no-publish run for registry credential validation too.
+if [ "${BOT_DRY_RUN:-false}" = "true" ]; then
+  DRY_RUN="true"
+fi
+
 echo "🎯 Monorepo mode enabled"
 echo "===================="
 echo ""
