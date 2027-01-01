@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## [2.3.2] - 2027-01-01
+
+### Changed
+
+- allow validation without publish credentials
+
 ## [2.3.1] - 2026-11-11
 
 ### Changed
