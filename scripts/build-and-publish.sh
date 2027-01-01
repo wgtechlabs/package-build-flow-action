@@ -330,7 +330,9 @@ if [ "$DRY_RUN" = "true" ]; then
   if [ "$REGISTRY" = "npm" ] || [ "$REGISTRY" = "both" ]; then
     echo "Would publish to NPM:"
     publish_package "$NPM_REGISTRY_URL" "true" "${NPM_TOKEN:-}" "$NPM_AUTH_METHOD"
-    NPM_PUBLISHED="dry-run"
+    if [ "${BOT_DRY_RUN:-false}" != "true" ]; then
+      NPM_PUBLISHED="dry-run"
+    fi
   fi
   
   if [ "$REGISTRY" = "github" ] || [ "$REGISTRY" = "both" ]; then
@@ -362,7 +364,9 @@ if [ "$DRY_RUN" = "true" ]; then
     fi
     
     publish_package "$GITHUB_REGISTRY_URL" "true" "${GITHUB_TOKEN:-}"
-    GITHUB_PUBLISHED="dry-run"
+    if [ "${BOT_DRY_RUN:-false}" != "true" ]; then
+      GITHUB_PUBLISHED="dry-run"
+    fi
     
     # Restore original name if changed
     if [ "$ORIGINAL_NAME" != "$(jq -r '.name' "$PACKAGE_PATH")" ]; then
