@@ -847,7 +847,11 @@ Instead of failing because publish secrets are unavailable, the action automatic
 - Build still runs
 - Security audit still runs
 - Publish is forced to dry-run
+- Missing publish-only tokens are not required; any supplied registry credentials remain available for private dependency reads
+- Both publish outputs remain `false`
 - The `bot-detected` output is set to `true`
+
+If a validation build installs private dependencies, provide a credential with read access to those packages. Validation-only mode skips publish-token checks, but it does not grant registry access.
 
 ```yaml
 - uses: wgtechlabs/package-build-flow-action@v2

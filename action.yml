@@ -446,6 +446,9 @@ runs:
         PACKAGE_SCOPE: ${{ inputs.package-scope }}
         PACKAGE_PATH: ${{ steps.resolve-paths.outputs.package-path }}
         GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+        PUBLISH_ENABLED: ${{ inputs.publish-enabled }}
+        DRY_RUN: ${{ inputs.dry-run }}
+        BOT_DRY_RUN: ${{ steps.bot-gate.outputs.is-bot }}
     
     - name: Build and Publish Package
       id: publish

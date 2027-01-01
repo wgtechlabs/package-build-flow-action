@@ -7,6 +7,13 @@ set -e
 echo "🔧 Configuring registries..."
 
 NPM_AUTH_METHOD="${NPM_AUTH_METHOD:-token}"
+PUBLISH_ENABLED="${PUBLISH_ENABLED:-true}"
+DRY_RUN="${DRY_RUN:-false}"
+BOT_DRY_RUN="${BOT_DRY_RUN:-false}"
+PUBLISHING="true"
+if [ "$PUBLISH_ENABLED" != "true" ] || [ "$DRY_RUN" = "true" ] || [ "$BOT_DRY_RUN" = "true" ]; then
+  PUBLISHING="false"
+fi
 if [ "$NPM_AUTH_METHOD" != "token" ] && [ "$NPM_AUTH_METHOD" != "oidc" ]; then
   echo "❌ Error: npm-auth-method must be 'token' or 'oidc'"
   exit 1
@@ -60,11 +67,15 @@ if [ "$REGISTRY" = "npm" ] || [ "$REGISTRY" = "both" ]; then
   
   if [ "$NPM_AUTH_METHOD" = "token" ]; then
     if [ -z "$NPM_TOKEN" ]; then
-      echo "❌ Error: NPM_TOKEN is required when publishing to NPM with token authentication"
-      exit 1
+      if [ "$PUBLISHING" = "true" ]; then
+        echo "❌ Error: NPM_TOKEN is required when publishing to NPM with token authentication"
+        exit 1
+      fi
+      echo "ℹ️  NPM publish token is not required; private dependencies still need a read credential"
+    else
+      NPM_REGISTRY_HOST=$(echo "$NPM_REGISTRY_URL" | sed 's|https://||' | sed 's|http://||' | sed 's|/.*||')
+      echo "//${NPM_REGISTRY_HOST}/:_authToken=${NPM_TOKEN}" >> "$NPMRC_FILE"
     fi
-    NPM_REGISTRY_HOST=$(echo "$NPM_REGISTRY_URL" | sed 's|https://||' | sed 's|http://||' | sed 's|/.*||')
-    echo "//${NPM_REGISTRY_HOST}/:_authToken=${NPM_TOKEN}" >> "$NPMRC_FILE"
   else
     echo "🔐 NPM trusted publishing selected; no NPM token is configured"
   fi
@@ -84,8 +95,11 @@ if [ "$REGISTRY" = "github" ] || [ "$REGISTRY" = "both" ]; then
   echo "🔐 Configuring GitHub Packages..."
   
   if [ -z "$GITHUB_TOKEN" ]; then
-    echo "❌ Error: GITHUB_TOKEN is required when publishing to GitHub Packages"
-    exit 1
+    if [ "$PUBLISHING" = "true" ]; then
+      echo "❌ Error: GITHUB_TOKEN is required when publishing to GitHub Packages"
+      exit 1
+    fi
+    echo "ℹ️  GitHub Packages publish token is not required; private dependencies still need a read credential"
   fi
   
   # Extract registry hostname
@@ -120,7 +134,9 @@ if [ "$REGISTRY" = "github" ] || [ "$REGISTRY" = "both" ]; then
   fi
   
   # Configure GitHub Packages authentication
-  echo "//${GITHUB_REGISTRY_HOST}/:_authToken=${GITHUB_TOKEN}" >> "$NPMRC_FILE"
+  if [ -n "$GITHUB_TOKEN" ]; then
+    echo "//${GITHUB_REGISTRY_HOST}/:_authToken=${GITHUB_TOKEN}" >> "$NPMRC_FILE"
+  fi
   
   # Only set scoped registry when publishing to GitHub alone.
   # When REGISTRY=both, omit this line so it does not override the

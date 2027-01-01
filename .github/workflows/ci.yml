@@ -79,6 +79,17 @@ jobs:
           run_case "warengonzaga" "true" "false" ""
           run_case "dependabot[bot]" "false" "false" ""
 
+  validation-only-registry-auth:
+    name: Validation-Only Registry Authentication
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      - name: Verify validation-only registry authentication
+        run: python3 tests/validation-only-registry-auth.py
+
   package-path-resolution:
     name: Package Path Resolution
     runs-on: ubuntu-latest
@@ -116,10 +127,10 @@ jobs:
         uses: ./local-action
         with:
           package-manager: npm
-          registry: github
-          github-token: ${{ github.token }}
+          registry: both
+          github-token: ''
           publish-enabled: 'false'
-          audit-enabled: 'false'
+          audit-enabled: 'true'
           pr-comment-enabled: 'false'
 
       - name: Assert checkout-required resolver detection
@@ -156,6 +167,8 @@ jobs:
         run: |
           test "${{ steps.nested-action.outputs.build-skipped }}" = "false"
           test -n "${{ steps.nested-action.outputs.package-version }}"
+          test "${{ steps.nested-action.outputs.audit-completed }}" = "true"
+          test "${{ steps.nested-action.outputs.npm-published }}" = "false"
           test "${{ steps.nested-action.outputs.github-published }}" = "false"
 
   planned-package-publishing:
@@ -533,7 +546,7 @@ jobs:
           test -n "${{ steps.bot-single.outputs.package-version }}"
           test -n "${{ steps.bot-single.outputs.build-flow-type }}"
           test "${{ steps.bot-single.outputs.audit-completed }}" = "true"
-          test "${{ steps.bot-single.outputs.github-published }}" = "dry-run"
+          test "${{ steps.bot-single.outputs.github-published }}" = "false"
 
   monorepo-bun:
     name: Monorepo Bun
